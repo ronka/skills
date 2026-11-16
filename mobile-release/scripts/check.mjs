@@ -66,9 +66,8 @@ export function checkProject(project, { platform = 'all', update = false } = {},
     }
     needs('version', typeof config.version === 'string' && /^\d+\.\d+\.\d+$/.test(config.version), 'Marketing version format.', 'Set an app version compatible with the root version helper.');
     needs('runtime', config.runtimeVersion?.policy === 'appVersion', 'Starter runtime policy.', 'Review changes to the starter appVersion runtime policy.');
-    if (update) {
-      needs('updates', linked && config.updates?.url === `https://u.expo.dev/${projectId}`, 'OTA URL matches the linked EAS project.', 'Run EAS update:configure for the intended project.');
-    }
+    // Every build needs the OTA URL: it is baked into the binary, and a build without it can never receive updates.
+    needs('updates', linked && config.updates?.url === `https://u.expo.dev/${projectId}`, 'OTA URL matches the linked EAS project.', 'Run EAS update:configure for the intended project before any build; a binary built without it can never receive OTA updates.');
   }
   for (const file of ['scripts/bump-app-version.js', 'scripts/increment-update-version.js', 'scripts/commit-file.js']) {
     needs(file, existsSync(resolve(project, file)), 'Root version helper availability.', 'Restore the starter root version helpers; do not copy the legacy publishing variants.');

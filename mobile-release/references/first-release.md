@@ -6,7 +6,7 @@ Build/submit/update commands use EAS CLI 24.7.0; version/help checked on 2026-09
 
 The configure helper's `--check` proposes missing paths; `--apply` fills them. Defaults: preview/internal and production/store builds, explicit channels/environments, remote store build numbers, and production submission profiles. Conflicting values are preserved and reported by path. Reconcile intentional custom profiles manually instead of forcing defaults.
 
-Use `npx --yes eas-cli@24.7.0 whoami` to identify the account, `npx --yes eas-cli@24.7.0 init` to link an unlinked initialized app, and `npx --yes eas-cli@24.7.0 update:configure` for OTA. Resolve ambiguous account/project choices. Preserve setup's native identifiers; never embed the starter author's project ID.
+Use `npx --yes eas-cli@24.7.0 whoami` to identify the account. Linking is one step of two commands, always run together before the first build: `npx --yes eas-cli@24.7.0 init` links an unlinked initialized app, then `npx --yes eas-cli@24.7.0 update:configure` sets `updates.url`. The update URL and build-profile channel are native values compiled into the binary; a build made before `update:configure` ignores every later `eas update` and must be replaced by a new build. `check.mjs` reports `updates` for every build, and the starter's `app.config.js` stops an EAS build (other than the `development` profile) that has no update URL. Resolve ambiguous account/project choices. Preserve setup's native identifiers; never embed the starter author's project ID.
 
 Run `npm run lint`, `npx tsc --noEmit`, and `npx expo-doctor`. The readiness helper resolves dynamic configuration using the installed Expo CLI, captures its output and emits check summaries only. It does not authenticate or call EAS.
 
