@@ -124,7 +124,7 @@ Continue from the first unchecked checklist item. Record any blocker here with t
 
 Use ISO dates. Replace `Pending` values as answers arrive. When interrupted or blocked, update `Last updated` and `Resume notes` before stopping. A checkbox is checked only after its observable result is complete.
 
-For each MCP checkpoint, explicitly offer the integration even if the user has not mentioned it. Briefly explain why the product may need it when asking. If accepted, write and verify its project-scoped configuration before checking the item. If declined, replace the item with `- [x] Neon MCP declined`, `- [x] PostHog MCP declined`, or `- [x] Resend MCP declined`. Treat the choices independently.
+For each MCP checkpoint, explicitly offer the integration even if the user has not mentioned it, unless Quick start already settled it. Briefly explain why the product may need it when asking. If accepted, write and verify its project-scoped configuration before checking the item. If declined, replace the item with `- [x] Neon MCP declined`, `- [x] PostHog MCP declined`, or `- [x] Resend MCP declined`. Treat the choices independently.
 
 {{#mobile}}
 The app-version foundation is preinstalled. Preserve the three version scripts, explicit npm release commands, `UPDATE_VERSION`, settings-screen version row, hidden debug menu, blocking-on-launch update policy, and `runtimeVersion.policy: "appVersion"`. Verify that they remain internally consistent after setup. Add product-specific debug actions only when the product needs them. Do not run a version bump, EAS update, build, submission, or commit merely to test setup.
@@ -135,6 +135,17 @@ For `RTL layout handled`:
 - For an LTR-only product, replace the item with `- [x] RTL layout not required (LTR-only product)`.
 
 {{/mobile}}
+## Quick start
+
+Returning users can skip the interview. Two sources settle decisions before any question; neither changes what setup builds or verifies.
+
+- **The brief names its integrations**, in any language: `with Neon and Resend` accepts those two, `with everything` or `all integrations` accepts all three, `without integrations` or `no integrations` declines all three. Record every named integration as accepted and every unnamed one as declined, without asking. A brief that does not mention integrations settles none of them.
+- **Saved defaults.** At the start of a fresh setup, read `~/.z2a/defaults.json` if it exists. Its shape is `{ "locale": "he", "integrations": ["neon", "posthog", "resend"] }`. Use its integrations when the brief named none, and its locale when the brief does not settle one (for example a brief that is only a product name). The brief always wins over saved defaults. Say in one line, in the user's language, which saved settings you used, such as `Using your usual settings: Hebrew, Neon + PostHog + Resend. Say "change" to adjust.` If the user says change, ask the affected questions as usual.
+
+When the name, description, locale, and integrations are all settled this way, ask nothing and skip the welcome line: apply, wire, build, and hand off in one run. Otherwise ask only what is still missing, in the order below.
+
+Read or write no file outside the repository except `~/.z2a/defaults.json`. If reading or writing it fails or is refused, continue without it.
+
 ## Gather the brief
 
 Run a short sequential interview with one question per turn. Ask for open-ended information in plain conversation. Use `AskUserQuestion` in Claude Code or `request_user_input` in Codex only for bounded choices with useful predefined options, such as product language, layout direction, or optional integrations. Do not use a question tool when the expected answer is primarily free text, and do not invent choices when context is missing. Wait for the answer, record it and every safely inferred field in `SETUP.md`, then continue. Skip information already supplied or recorded. Keep prompts conversational and concise; do not label them `Question X of Y` or reveal the full questionnaire.
@@ -155,7 +166,7 @@ Ask for the missing decisions in this order:
 {{#web}}
 2. Unless the brief already settled the primary locale, use the question tool to ask whether the app's primary language is Hebrew, English, or a different language. Record Hebrew as `he` and English as `en`. If the user chooses a different language, ask for its language or locale code in plain conversation, then record a valid BCP 47 code; accept additional locales when the user supplies them. Treat the first locale as the app's primary language. Infer its standard layout direction and use the question tool for direction (`ltr`, `rtl`, or `auto`) only when the direction is genuinely ambiguous.
 {{/web}}
-3. Use the question tool to offer Neon MCP, PostHog MCP, and Resend MCP as independent optional decisions. Give each choice a short purpose: Neon provides the product database, PostHog provides analytics, and Resend provides email for flows such as payment confirmations, receipts, sign-in links, and other transactional messages. Explain briefly that configuration is project-scoped and authentication remains a user action.
+3. Unless Quick start settled the integrations, use the question tool to offer Neon MCP, PostHog MCP, and Resend MCP as independent optional decisions. Give each choice a short purpose: Neon provides the product database, PostHog provides analytics, and Resend provides email for flows such as payment confirmations, receipts, sign-in links, and other transactional messages. Explain briefly that configuration is project-scoped and authentication remains a user action.
    Each accepted integration also gets working code after initialization (see Wire integrations), so mention that accepting one means the product can use it right away.
 {{#mobile}}
    Also say, in one sentence, that the database and email are reached only through the app's own server routes, so accepting either also sets those up and keeps keys out of the app.
@@ -290,17 +301,21 @@ When `Requested features` is `None`, check `Requested features built` and contin
 
 Otherwise build them now, in the same session, before the handoff. Treat the recorded list as a `z2a` request: open the `z2a` skill (`.claude/skills/z2a/SKILL.md` in Claude Code, `.agents/skills/z2a/SKILL.md` in Codex) and follow its routing for the list, which applies the matching bundled skills and the RTL rules. Build exactly the listed features with the template's existing patterns and the recorded locale and direction; add nothing the brief did not ask for. When a feature needs a decision only the user can make, such as a payment provider or an account to connect, ask it then. Run the Verification checks again, then check `Requested features built` and replace the handoff's next product step with the most valuable step after those features.
 
+Before the handoff, create `JOURNEY.md` as the `Journey` section of the `z2a` skill describes (`.claude/skills/z2a/SKILL.md` in Claude Code, `.agents/skills/z2a/SKILL.md` in Codex), with `Set up` checked and `Build` checked only when requested features were built. Set its `Next:` line to the first open stage.
+
+Then save the recorded primary locale and accepted integrations to `~/.z2a/defaults.json` in the Quick start shape, creating `~/.z2a` if needed. Use lowercase integration names and an empty list when all were declined. This lets the next setup on this machine start without questions.
+
 Finish in the user's conversation language with a compact Zero to App handoff. Keep it to roughly 10 lines and use exactly two fitting emojis:
 
 1. A heading that says the product is ready and includes `🚀`.
 2. `Zero to App setup is complete.` translated naturally when needed.
 {{#mobile}}
 3. **Created:** one or two sentences covering the app identity, preserved template screens, selected integrations, app-version/debug foundation, requested features built, and successful checks.
-4. **Continue:** two or three concrete actions, starting with `npm run ios` or `npm run android`, then `/z2a <what to build next>` (`$z2a` in Codex); include only authentication, EAS linking, the first API deploy, or brand assets still required. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
+4. **Continue:** two or three concrete actions, starting with `npm run ios` or `npm run android`, then `/z2a next` for the suggested next step or `/z2a <what to build next>` (`$z2a` in Codex); include only authentication, EAS linking, the first API deploy, or brand assets still required. When Quick start used saved defaults, add `/z2a journey off` (`$z2a journey off` in Codex) as the last action, for turning off next-step suggestions. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
 {{/mobile}}
 {{#web}}
 3. **Created:** one or two sentences covering the site identity, preserved landing page, selected integrations, requested features built, and successful checks.
-4. **Continue:** two or three concrete actions, starting with `npm run dev`, then `/z2a <what to build next>` (`$z2a` in Codex); include only authentication or configuration still required. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
+4. **Continue:** two or three concrete actions, starting with `npm run dev`, then `/z2a next` for the suggested next step or `/z2a <what to build next>` (`$z2a` in Codex); include only authentication or configuration still required. When Quick start used saved defaults, add `/z2a journey off` (`$z2a journey off` in Codex) as the last action, for turning off next-step suggestions. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
 {{/web}}
 5. `Good luck shipping <product name>! ✨` translated naturally when needed.
 
