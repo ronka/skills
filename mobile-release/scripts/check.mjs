@@ -69,6 +69,18 @@ export function checkProject(project, { platform = 'all', update = false } = {},
     // Every build needs the OTA URL: it is baked into the binary, and a build without it can never receive updates.
     needs('updates', linked && config.updates?.url === `https://u.expo.dev/${projectId}`, 'OTA URL matches the linked EAS project.', 'Run EAS update:configure for the intended project before any build; a binary built without it can never receive OTA updates.');
   }
+  if (update) {
+    // An OTA update must not reach a binary whose native layer differs from the current source.
+    const nativeDiff = fileURLToPath(new URL('./native-diff.mjs', import.meta.url));
+    let result;
+    try {
+      const output = run(process.execPath, [nativeDiff, '--project', project, '--platform', platform], { cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60000, maxBuffer: 5 * 1024 * 1024 });
+      result = JSON.parse(output.stdout);
+    } catch { result = { status: 'failed' }; }
+    if (result.status === 'ota-compatible') add('native', 'ready', result.nextAction);
+    else if (result.status === 'needs-build' || result.status === 'unknown') add('native', 'needs-action', `Native compatibility: ${result.status}.`, result.nextAction);
+    else add('native', 'failed', 'Could not compute the native fingerprint.', 'Run native-diff.mjs directly and resolve its error before publishing.');
+  }
   for (const file of ['scripts/bump-app-version.js', 'scripts/increment-update-version.js', 'scripts/commit-file.js']) {
     needs(file, existsSync(resolve(project, file)), 'Root version helper availability.', 'Restore the starter root version helpers; do not copy the legacy publishing variants.');
   }

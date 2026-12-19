@@ -42,7 +42,7 @@ Maintain `LAUNCH.md` in the buyer's project, outside generated files. Preserve e
 
 ### OTA attempts
 
-- Timestamp, source, prepared counter, group ID, runtime/channel/environment, observed receipt.
+- Timestamp, source, native gate result, prepared counter, group ID, runtime/channel/environment, observed receipt.
 
 ### Continue
 

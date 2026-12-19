@@ -98,6 +98,9 @@ Last updated: YYYY-MM-DD
 - [ ] Setup-only files removed
 - [ ] Initialization complete
 - [ ] Integrations wired
+{{#mobile}}
+- [ ] OTA updates linked
+{{/mobile}}
 - [ ] Requested features built
 
 ## Verification
@@ -294,6 +297,19 @@ When Neon or Resend is accepted, `add-database` and `add-email` first run `add-a
 The MCP servers written during setup usually aren't usable in this session yet, because they need the user's approval and sign-in. Each skill has a path that doesn't depend on them. If a skill still stops on a blocker, leave its code and `.env.example` in place, record the blocker and next action in `Resume notes`, leave `Integrations wired` unchecked, and skip to the handoff with the blocker as its first Continue action. The next `/z2a` resumes the wiring, then builds the requested features.
 
 When every accepted skill passes its own verification, run the Verification checks again, because the skills add packages and code. Then check `Integrations wired`. When no integration was accepted, check it without running anything.
+{{#mobile}}
+
+## Link OTA updates
+
+The update URL and channel are compiled into every binary, and a binary built without them can never receive an OTA update. Link them now so the first build, whenever it happens, can be fixed and improved without another store release.
+
+1. Run `npx --yes eas-cli@24.7.0 whoami`. When it fails because nobody is signed in, do not sign in for the user: replace the item with `- [x] OTA updates deferred (EAS sign-in required)`, record it in `Resume notes`, and make `npx --yes eas-cli@24.7.0 login`, then `/z2a set up OTA updates` (`$z2a` in Codex), a Continue action in the handoff.
+2. When signed in, pick the owner from the accounts `whoami` lists; when there is more than one, ask which owns the app. Run `npx --yes eas-cli@24.7.0 init --non-interactive --force --account <owner>`, which creates the EAS project for the app's slug or links the owner's existing one, then `npx --yes eas-cli@24.7.0 update:configure --platform all --non-interactive` in the same step, which writes `updates.url` to `app.json`. Never reuse the starter author's project ID.
+3. Run the bundled `mobile-release` configure helper (`node .claude/skills/mobile-release/scripts/configure.mjs --project . --check` in Claude Code, `.agents/skills/...` in Codex). With no conflicts, rerun with `--apply`; it adds the preview and production channels and environments to `eas.json`.
+4. Run the same skill's `check.mjs --project . --platform all` and confirm its `link`, `updates` and `profiles` checks are `ready`. Other checks, such as missing native identifiers for a platform, belong to the first release. Then check `OTA updates linked`.
+
+Do not build, publish an update, or record a native fingerprint during setup.
+{{/mobile}}
 
 ## Build requested features
 
@@ -310,8 +326,8 @@ Finish in the user's conversation language with a compact Zero to App handoff. K
 1. A heading that says the product is ready and includes `🚀`.
 2. `Zero to App setup is complete.` translated naturally when needed.
 {{#mobile}}
-3. **Created:** one or two sentences covering the app identity, preserved template screens, selected integrations, app-version/debug foundation, requested features built, and successful checks.
-4. **Continue:** two or three concrete actions, starting with `npm run ios` or `npm run android`, then `/z2a next` for the suggested next step or `/z2a <what to build next>` (`$z2a` in Codex); include only authentication, EAS linking, the first API deploy, or brand assets still required. When Quick start used saved defaults, add `/z2a journey off` (`$z2a journey off` in Codex) as the last action, for turning off next-step suggestions. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
+3. **Created:** one or two sentences covering the app identity, preserved template screens, selected integrations, app-version/debug foundation, OTA linking, requested features built, and successful checks.
+4. **Continue:** two or three concrete actions, starting with `npm run ios` or `npm run android`, then `/z2a next` for the suggested next step or `/z2a <what to build next>` (`$z2a` in Codex); include only authentication, deferred OTA linking, the first API deploy, or brand assets still required. When Quick start used saved defaults, add `/z2a journey off` (`$z2a journey off` in Codex) as the last action, for turning off next-step suggestions. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
 {{/mobile}}
 {{#web}}
 3. **Created:** one or two sentences covering the site identity, preserved landing page, selected integrations, requested features built, and successful checks.

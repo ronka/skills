@@ -95,6 +95,8 @@ Draft the notes and the recording checklist for the owner and record in LAUNCH.m
 
 Read the intended installed binary's runtime/channel. `runtimeVersion.policy: "appVersion"` means compatible JS updates keep its app version. Changed native dependencies, plugins or permissions require a new binary/runtime; TypeScript passing cannot establish compatibility.
 
+`scripts/native-diff.mjs` decides that from `@expo/fingerprint`, which ships with Expo. `--record` stores each platform's native fingerprint under the current app version in `.eas/native-fingerprints.json` and commits only that file; run it right before every production build. The default mode compares the current source with the record for the current app version: `ota-compatible` exits 0, `needs-build` and `unknown` exit 2 with the changed sources and a next action. App version, `package.json` scripts, `eas.json` and `expo.extra` are excluded, because the version is the runtime key and the rest never reach the native project. The comparison is local-to-local; when a mismatch lists only sources you cannot explain (lockfile hoisting on another machine), inspect them before deciding, and never publish over a real native change.
+
 For a new compatible update, run `npm run update:prepare` once, record the counter, then:
 
 ```bash
