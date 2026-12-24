@@ -7,7 +7,7 @@ import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { authClient } from '@/lib/auth-client';
-import { rtlTextAlign } from '@/utils/rtl';
+import { rtlInputTextAlign } from '@/utils/rtl';
 
 export default function SignInScreen() {
   const theme = useTheme();
@@ -40,7 +40,7 @@ export default function SignInScreen() {
           placeholder="name@example.com"
           placeholderTextColor={theme.textSecondary}
           style={[styles.input, { borderColor: theme.backgroundSelected, color: theme.text }]}
-          textAlign={rtlTextAlign.start}
+          textAlign={rtlInputTextAlign.start}
           value={email}
         />
         <Pressable

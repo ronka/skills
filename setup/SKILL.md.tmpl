@@ -266,6 +266,8 @@ Confirm that `DESIGN.md` contains the chosen palette, its roles are applied in `
 {{/web}}
 
 {{#mobile}}
+Run `npm run deps:check`. When it lists mismatches, run `npm run deps:fix` yourself: Expo releases fixes continually, and nothing has been built from this repository yet, so this is the safest moment to update. If it cannot reach the network, continue and record it in `Resume notes`. Do not hand either command to the user.
+
 Run `npm run lint` and `npx tsc --noEmit`. Resolve initialization failures before continuing.
 {{/mobile}}
 {{#web}}
@@ -291,7 +293,7 @@ After all prior checks pass, fill the `SETUP.md` handoff with a one-sentence cre
 Run the bundled skill for each integration accepted in the Decisions, in this order: `Database` Neon runs `add-database`, `Email` Resend runs `add-email`, `Analytics` PostHog runs `add-analytics`. Open each skill's `SKILL.md` (`.claude/skills/<skill>/SKILL.md` in Claude Code, `.agents/skills/<skill>/SKILL.md` in Codex) and follow it in full. No feature exists yet, so add no tables, emails, server actions, or custom events; the skills only connect the service and prove it works locally.
 {{#mobile}}
 
-When Neon or Resend is accepted, `add-database` and `add-email` first run `add-app-api`, which adds the app's API routes. Its first deploy and the `origin` setting are not part of setup: they need an EAS account and happen at the first `npm run deploy:api` or release, so list `npm run deploy:api -- --dev-domain <slug>` as a Continue action in the handoff.
+When Neon or Resend is accepted, `add-database` and `add-email` first run `add-app-api`, which adds the app's API routes. Its first deploy and the `origin` setting are not part of setup: they need an EAS account and happen at the first `npm run deploy:api` or release, so record `npm run deploy:api -- --dev-domain <slug>` in `Resume notes` and mention it in the handoff only as something to do before publishing.
 {{/mobile}}
 
 The MCP servers written during setup usually aren't usable in this session yet, because they need the user's approval and sign-in. Each skill has a path that doesn't depend on them. If a skill still stops on a blocker, leave its code and `.env.example` in place, record the blocker and next action in `Resume notes`, leave `Integrations wired` unchecked, and skip to the handoff with the blocker as its first Continue action. The next `/z2a` resumes the wiring, then builds the requested features.
@@ -303,7 +305,7 @@ When every accepted skill passes its own verification, run the Verification chec
 
 The update URL and channel are compiled into every binary, and a binary built without them can never receive an OTA update. Link them now so the first build, whenever it happens, can be fixed and improved without another store release.
 
-1. Run `npx --yes eas-cli@24.7.0 whoami`. When it fails because nobody is signed in, do not sign in for the user: replace the item with `- [x] OTA updates deferred (EAS sign-in required)`, record it in `Resume notes`, and make `npx --yes eas-cli@24.7.0 login`, then `/z2a set up OTA updates` (`$z2a` in Codex), a Continue action in the handoff.
+1. Run `npx --yes eas-cli@24.7.0 whoami`. When it fails because nobody is signed in, do not sign in for the user: replace the item with `- [x] OTA updates deferred (EAS sign-in required)`, and record `npx --yes eas-cli@24.7.0 login`, then `/z2a set up OTA updates` (`$z2a` in Codex), in `Resume notes`. The first release does this too, so the handoff only says that publishing will need a free Expo account.
 2. When signed in, pick the owner from the accounts `whoami` lists; when there is more than one, ask which owns the app. Run `npx --yes eas-cli@24.7.0 init --non-interactive --force --account <owner>`, which creates the EAS project for the app's slug or links the owner's existing one, then `npx --yes eas-cli@24.7.0 update:configure --platform all --non-interactive` in the same step, which writes `updates.url` to `app.json`. Never reuse the starter author's project ID.
 3. Run the bundled `mobile-release` configure helper (`node .claude/skills/mobile-release/scripts/configure.mjs --project . --check` in Claude Code, `.agents/skills/...` in Codex). With no conflicts, rerun with `--apply`; it adds the preview and production channels and environments to `eas.json`.
 4. Run the same skill's `check.mjs --project . --platform all` and confirm its `link`, `updates` and `profiles` checks are `ready`. Other checks, such as missing native identifiers for a platform, belong to the first release. Then check `OTA updates linked`.
@@ -321,17 +323,25 @@ Before the handoff, create `JOURNEY.md` as the `Journey` section of the `z2a` sk
 
 Then save the recorded primary locale and accepted integrations to `~/.z2a/defaults.json` in the Quick start shape, creating `~/.z2a` if needed. Use lowercase integration names and an empty list when all were declined. This lets the next setup on this machine start without questions.
 
+Write the handoff, and every other message in setup, for someone who has never written code:
+
+- Say what they can now see or do, not how it is built. Do not name internals such as lint, type checks, bundles, sandboxes, OTA, EAS, MCP, or package names. Say "I checked that the app builds" instead of listing checks. When one of these is unavoidable, explain it in a few plain words, such as "Expo account (free, needed to put the app in testers' hands)".
+- Do every step you can yourself. Give the user only the steps that need them, and never ask them to delete files, fix packages, or run a check. When something you should have done is blocked, record it in `Resume notes` and say in one plain sentence what is left and that the next `/z2a` finishes it.
+- For each step that is theirs, say where it goes (the terminal, or this chat), the exact text, and what they will see. Put terminal commands in a code block. Separate what is needed now from what can wait for later.
+- When you did not see the product running on a screen, say so plainly.
+
 Finish in the user's conversation language with a compact Zero to App handoff. Keep it to roughly 10 lines and use exactly two fitting emojis:
 
 1. A heading that says the product is ready and includes `🚀`.
 2. `Zero to App setup is complete.` translated naturally when needed.
 {{#mobile}}
-3. **Created:** one or two sentences covering the app identity, preserved template screens, selected integrations, app-version/debug foundation, OTA linking, requested features built, and successful checks.
-4. **Continue:** two or three concrete actions, starting with `npm run ios` or `npm run android`, then `/z2a next` for the suggested next step or `/z2a <what to build next>` (`$z2a` in Codex); include only authentication, deferred OTA linking, the first API deploy, or brand assets still required. When Quick start used saved defaults, add `/z2a journey off` (`$z2a journey off` in Codex) as the last action, for turning off next-step suggestions. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
+3. **Created:** one or two sentences on what the app does now: the requested features, the connected services, and that it was checked.
+4. **Continue:** two or three concrete actions. Start with seeing the app: `npm run ios` or `npm run android` in the terminal. Then, typed in this chat, `/z2a next` for the suggested next step or `/z2a <what to build next>` (`$z2a` in Codex). Include a sign-in or claim only when something already chosen does not work without it. Put deferred work, such as linking updates, the first API deploy, or brand assets, in one plain "before you publish" sentence.
+   Add one sentence that the round gear button floating over the app belongs to Expo's preview tools, may cover part of the screen, and is not in the published app. When Quick start used saved defaults, add `/z2a journey off` (`$z2a journey off` in Codex) as the last action, for turning off next-step suggestions. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
 {{/mobile}}
 {{#web}}
-3. **Created:** one or two sentences covering the site identity, preserved landing page, selected integrations, requested features built, and successful checks.
-4. **Continue:** two or three concrete actions, starting with `npm run dev`, then `/z2a next` for the suggested next step or `/z2a <what to build next>` (`$z2a` in Codex); include only authentication or configuration still required. When Quick start used saved defaults, add `/z2a journey off` (`$z2a journey off` in Codex) as the last action, for turning off next-step suggestions. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
+3. **Created:** one or two sentences on what the site does now: the landing page, the requested features, the connected services, and that it was checked.
+4. **Continue:** two or three concrete actions. Start with seeing the site: `npm run dev` in the terminal, then the address to open in the browser. Then, typed in this chat, `/z2a next` for the suggested next step or `/z2a <what to build next>` (`$z2a` in Codex). Include only authentication or configuration still required. When Quick start used saved defaults, add `/z2a journey off` (`$z2a journey off` in Codex) as the last action, for turning off next-step suggestions. When `add-database` created a temporary claimable database, claiming it before its expiry time comes first, with the claim URL.
 {{/web}}
 5. `Good luck shipping <product name>! ✨` translated naturally when needed.
 

@@ -64,6 +64,16 @@ trailing:{ textAlign: rtlTextAlign.end }    // hugs the left in RTL
 centered:{ textAlign: rtlTextAlign.center }
 ```
 
+#### Text fields are different: use `rtlInputTextAlign`
+React Native mirrors `textAlign` for `Text` but not for `TextInput`, so `rtlTextAlign.start` puts the text and placeholder of an RTL field on the left. Every `TextInput`, single-line or multiline, uses `rtlInputTextAlign` instead. If the project's `utils/rtl.ts` does not export it, add it from `reference/rtl.ts`.
+
+```tsx
+import { rtlInputTextAlign } from '@/utils/rtl';
+<TextInput textAlign={rtlInputTextAlign.start} />  // hugs the right in RTL
+```
+
+This applies to fields holding left-to-right content too, such as an email address: in an RTL form they still start on the right.
+
 ### Rule 3 — Flex alignment uses `rtlAlign.start` / `.end`
 For `alignItems` / `justifyContent` when you mean "push to the starting edge", use `rtlAlign`. It resolves to `flex-end` in RTL and `flex-start` in LTR. This is how MessageBubble pins "from me" bubbles to the right edge in an RTL chat.
 
@@ -126,6 +136,7 @@ Expo Go can't apply `I18nManager.forceRTL` — it requires a native rebuild — 
 |-----------------------------------------------|-----------------------------------|
 | Lay children horizontally                     | `flexDirection: rtlFlexDirection.row` |
 | Align text to the reading-start edge          | `textAlign: rtlTextAlign.start`   |
+| Align a `TextInput` to the reading-start edge | `textAlign={rtlInputTextAlign.start}` |
 | Push flex children to the reading-start edge  | `alignItems: rtlAlign.start`      |
 | Add margin on the reading-end side            | `...rtlMargin.marginEnd(n)`       |
 | Add padding on the reading-start side         | `...rtlPadding.paddingStart(n)`   |
@@ -191,6 +202,7 @@ const styles = StyleSheet.create({
 
 - [ ] No hardcoded `flexDirection: 'row'` — use `rtlFlexDirection.row`
 - [ ] No `textAlign: 'left' | 'right'` — use `rtlTextAlign.start/end`
+- [ ] Every `TextInput` sets `textAlign` from `rtlInputTextAlign`, not `rtlTextAlign`
 - [ ] No `marginLeft/Right`, `paddingLeft/Right`, `left/right` properties in styles — use `rtlMargin`/`rtlPadding`/`rtlPosition` spreads
 - [ ] No NativeWind physical-direction classes (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `text-left`, `text-right`, `left-*`, `right-*`)
 - [ ] Directional icons (chevrons, arrows) mirrored or swapped

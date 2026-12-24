@@ -43,6 +43,16 @@ export const rtlTextAlign = {
 };
 
 /**
+ * Text alignment for TextInput. Unlike Text, TextInput does not mirror textAlign:
+ * 'left' is always the physical left, so it needs the real edge.
+ */
+export const rtlInputTextAlign = {
+  start: (isRTL ? 'right' : 'left') as 'right' | 'left',
+  end: (isRTL ? 'left' : 'right') as 'left' | 'right',
+  center: 'center' as const,
+};
+
+/**
  * Returns RTL-appropriate flex alignment
  */
 export const rtlAlign = {
