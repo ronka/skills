@@ -51,7 +51,18 @@ Report remaining store work precisely: agreements, unsupported or unavailable ca
 - For local consumables, persist `{ remaining, spent, grantedTransactionIds }`; credit the benefit and record its transaction ID in one state update. This is crash recovery for the current install, not full restore.
 - Keep free and purchased pools separate, spend free units first, and preserve purchased balances plus transaction ledgers across “new game” and “reset app.”
 - For subscriptions and durable unlocks, gate access only on the configured active entitlement after launch, purchase, restore, login/logout, and customer-info updates.
+- Show working Privacy Policy and Terms of Use links on every subscription purchase screen, next to the price, billing period, renewal terms, and restore action. Apple requires both links in the app and in the store metadata. See [Link the legal pages](#link-the-legal-pages).
 - Make restore user-triggered and distinguish `restored`, `nothing`, and `error`. “Nothing to restore” is successful for consumables.
 - Verify duplicate delivery, interruption between payment and credit, relaunch recovery, repeated restore, missing offerings, cancellation, unsupported platforms, and the selected reinstall/cross-device promise. Use a native development/store sandbox, never a real charge.
 
-Finish with the identifiers, public environment variables, supported restore promise, remaining dashboard work, and human sandbox checks. Respect repository approval rules before native/EAS builds or publishing.
+## Link the legal pages
+
+Do this for every paywall, including onboarding and RevenueCat-hosted ones. Recommend the same links on screens that sell only one-time products.
+
+1. Look for existing public privacy and terms URLs in the project's docs, config, and settings screen. Reuse them and keep both in one config module, so the paywall and settings cannot drift apart.
+2. If a URL is missing, use the bundled `mobile-release` skill to prepare the legal pages when it is available; otherwise ask the owner. Never invent a URL, and do not publish legal text the owner has not approved. On iOS, an app that uses Apple's standard license may link its [standard EULA](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/) as the terms; Android needs the app's own terms.
+3. Until a real URL exists, keep that link visibly marked as missing in development, and report it as a release blocker. Do not ship a dead or placeholder link, and do not silently leave the link out.
+4. Put the links on the purchase screen itself, in the app's language, with an accessible link role and a comfortable tap target. For a hosted paywall, set both URLs in the paywall's own configuration.
+5. Tap both links in the running app and confirm that each opens the right public page without signing in.
+
+Finish with the identifiers, public environment variables, the privacy and terms URLs or which one is missing, supported restore promise, remaining dashboard work, and human sandbox checks. Respect repository approval rules before native/EAS builds or publishing.
