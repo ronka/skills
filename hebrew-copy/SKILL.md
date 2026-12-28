@@ -1,6 +1,6 @@
 ---
 name: hebrew-copy
-description: Write and format Hebrew product copy that reads naturally: voice, a fixed glossary, Hebrew punctuation, numbers, prices in ₪, dates, plurals, and mixing English names into right-to-left text, on the web and in the mobile app. Use for any visible copy, email, or notification when the product's locales include Hebrew (`he`).
+description: Write and format Hebrew product copy that reads naturally. Covers voice, a fixed glossary, Hebrew punctuation, numbers, prices in ₪, dates, plurals, and mixing English names into right-to-left text, on the web and in the mobile app. Use for any visible copy, email, or notification when the product's locales include Hebrew (`he`).
 ---
 
 # Hebrew copy

@@ -10,6 +10,8 @@ Everything the user wrote after `/z2a` or `$z2a` is the request. Users of this s
 
 This skill is often installed globally, and a global skill wins over a starter's own `z2a` with the same name. So this file may run even inside a starter. Whenever you work in an existing starter, in the current folder or a subfolder, always defer to that starter's own router file and never route the request yourself. "Follow the router" below means: open `.claude/skills/z2a/SKILL.md` in Claude Code or `.agents/skills/z2a/SKILL.md` in Codex, at that starter's root, and follow it in full with the whole request.
 
+An app that already existed can have the Zero to App skills installed into it: its router file, at either path above, has the heading `# z2a router`, and there is no `SETUP.md`. Treat it like a starter: follow that router from its root, and never download a starter for it.
+
 A folder is a Zero to App starter when its root has `SETUP.md` starting with `# Zero to App setup` and a router at `.claude/skills/z2a/SKILL.md` or `.agents/skills/z2a/SKILL.md`, or when its `git remote -v` points at `hightechguide/starter-web` or `hightechguide/starter-mobile`.
 
 ## 0. Welcome first, then work quietly
@@ -23,7 +25,7 @@ A folder is a Zero to App starter when its root has `SETUP.md` starting with `# 
 
 ## 1. Is there already a starter?
 
-1. Find the repository root with `git rev-parse --show-toplevel`. If it is a starter, follow the router from that root and stop here. Its routing replaces everything below.
+1. Find the repository root with `git rev-parse --show-toplevel`. If it is a starter, or an existing app with the router installed, follow the router from that root and stop here. Its routing replaces everything below.
 2. Otherwise check the immediate subfolders of the current folder for starters.
    - Exactly one, and it is either unfinished (`SETUP.md` says `Status: in-progress`) or the request is about that existing product: move into it and go to step 5.
    - Several, or a finished one (`Status: complete`) while the request sounds like a new product: ask one short question with the question tool, naming the folders: continue one of them (go to step 5 with that folder) or start a new product (go to step 2). Never put a new product into a finished one.
